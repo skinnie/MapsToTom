@@ -12,7 +12,7 @@ const val NAVCORE_PATH = "PNDNavigator"
 const val NAVCORE_BACKUP = "PNDNavigator.mapstotom-orig"
 private const val NAVCORE_NEW = "PNDNavigator.mapstotom-new"
 private const val NAVCORE_MAX_SIZE = 32_000_000L
-private const val NAVCORE_ORIGINAL_MD5 = "732f12d5ce5f7c4341ac149ef1705183"
+internal const val NAVCORE_ORIGINAL_MD5 = "732f12d5ce5f7c4341ac149ef1705183"
 /** This patch, and the same patch with the start-up legal notice also skipped. */
 private val NAVCORE_PATCHED_MD5 = setOf("d33324a6aa977197c4ad7e531727b8d2", "fa65e1f18a470d6b3f8f1b29e6c5e7de")
 
@@ -88,6 +88,12 @@ private fun replaceNavCore(fs: DeviceFs, data: ByteArray) {
 fun installCarLinkPatch(fs: DeviceFs, patch: NavCorePatch) {
     val sc = readSetConfig(fs) ?: error("This TomTom has no setconfig.txt, so Live services can't be turned on.")
     require(!sc.hasModelId) { "${sc.path} has a modelid line, which overrides the model. Remove that line first." }
+    putPatchedNavCore(fs, patch)
+    setLive(fs, true)
+}
+
+/** Patches PNDNavigator (keeping the original beside it) and points the Live services at the phone. */
+internal fun putPatchedNavCore(fs: DeviceFs, patch: NavCorePatch) {
     val original = fs.read(NAVCORE_PATH) ?: error("No $NAVCORE_PATH on this TomTom")
     val patched = patch.apply(original)
     val kept = fs.read(NAVCORE_BACKUP)
@@ -101,7 +107,6 @@ fun installCarLinkPatch(fs: DeviceFs, patch: NavCorePatch) {
         if (old != null && !old.contentEquals(text.toByteArray()) && !fs.exists(file + KEPT)) fs.write(file + KEPT, old)
         fs.write(file, text.toByteArray())
     }
-    setLive(fs, true)
 }
 
 /** Puts the original NavCore and discovery files back and turns Live off. */

@@ -46,11 +46,39 @@ code at all.
 
 - **ONE v4 and other units with the community system** (card program): MapsToTom's Settings tab applies
   `files/navcore/9541-carlink.json` to NavCore 9.541 and undoes it.
+- **ONE, XL and similar on TomTom's own 9.5xx system** (no `setconfig.txt`): the same patch, plus a start-up
+  script; see [Stock 9.5xx systems](#stock-95xx-systems-one-xl-without-a-community-system).
 - **Units with a built-in modem** (GO x40/x50 LIVE and similar): the same changes plus more, because NavCore picks a
   different path when it finds a modem, and some features are tied to the model number. For the GO 550/750/950
   (model 37) on 9.541 this is [`9541-go950-carlink.json`](../composeApp/src/commonMain/composeResources/files/navcore/9541-go950-carlink.json), which MapsToTom applies
   itself; see the next section.
   Other models with a modem need their model number handled the same way (a port).
+
+## Stock 9.5xx systems (ONE, XL) without a community system
+
+**Status: built and checked on copies, not run on a real TomTom yet.**
+
+A community system is TomTom's own system with a rewritten start-up script. It reads `Config/setconfig.txt`, and
+`model:x40` plus `bton` there are what turn Live services and the phone's data link on: at every start the script shows
+NavCore other values for the unit's facts (model number 24, hands-free on). NavCore reads those facts from
+`/proc/barcelona` through TomTom's hardware library; the community system changes one path in that library
+(`/proc/barcelona/%s` to `/bin/barcellona/%s`, 10 bytes) and fills that folder itself.
+
+TomTom's own 9.5xx start-up script runs `ttntools/ttntool.sh` from the card and waits for it before starting NavCore,
+so MapsToTom does the same there without changing the system:
+
+1. **Settings → Add-ons → Car link not set up (stock system) → Set up** patches `PNDNavigator` (the original stays on
+   the card as `PNDNavigator.mapstotom-orig`) and writes the discovery files.
+2. It puts [`ttntool.sh`](../composeApp/src/commonMain/composeResources/files/navcore/stock/ttntool.sh) in `ttntools/`.
+   At every start that script lays model 24 and hands-free 1 over `/proc/barcelona` (bind mounts in RAM, the way the
+   GO 950 script hides its built-in modem), then lets NavCore start.
+
+Safety: it lets NavCore start after 90 s whatever happens; after 3 quick restarts, or 3 power-ups in a row that end
+within 90 s, it steps back to the unit's own values (the second case makes an `off` file). A unit that reports no
+Bluetooth hardware is left alone: TomTom's script has already removed its Bluetooth tools. **Remove** on the same row,
+or deleting `ttntools` and putting `PNDNavigator.mapstotom-orig` back, undoes it.
+
+Older systems (8.x) start the script instead of NavCore and don't wait for it, so they don't get this button.
 
 ## Needs adding in MapsToTom: your map's traffic key
 

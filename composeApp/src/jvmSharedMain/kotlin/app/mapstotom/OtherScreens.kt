@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.outlined.Info
 import app.mapstotom.core.GoCarLinkState
+import app.mapstotom.core.StockCarLinkState
 import app.mapstotom.core.NavCoreState
 import app.mapstotom.core.NAVCORE_PORTING_GUIDE
 import app.mapstotom.core.carLinkAdvice
@@ -226,8 +227,27 @@ private fun AddonsSection(state: AppState, a: Addons, idle: Boolean) {
     Panel(Modifier.widthIn(max = Space.measure), padding = PaddingValues(horizontal = Space.lg, vertical = Space.xs)) {
         val rows = mutableListOf<@Composable () -> Unit>()
         val go = a.goCarLink
-        val advice = if (go != null) null else carLinkAdvice(state.device?.navcore, a.navCore, sc != null, a.navCoreLiveCode)
-        if (go != null) rows += {
+        val stock = a.stockCarLink
+        val advice = if (go != null || stock != null) null else carLinkAdvice(state.device?.navcore, a.navCore, sc != null, a.navCoreLiveCode)
+        if (stock != null) rows += {
+            when (stock.state) {
+                StockCarLinkState.FITS -> StatusRow(Status.WARN, "Car link not set up (stock system)",
+                    "This TomTom runs its own system, with no setconfig.txt. MapsToTom can patch NavCore and add a start-up script " +
+                        "that shows NavCore a Live model, as a community system does. Not run on a real TomTom yet: at your own risk.") {
+                    SecondaryButton("Set up", { state.askStockCarLink(stock.tested) }, enabled = idle)
+                }
+                StockCarLinkState.INSTALLED -> StatusRow(if (stock.switchedOff) Status.WARN else Status.OK,
+                    if (stock.switchedOff) "Car link set up, but switched off" else "Car link set up (stock system)",
+                    if (stock.switchedOff) "ttntools/off exists (made by hand, or after 3 failed starts), so the TomTom starts as itself. Delete it, or Set up again."
+                    else "NavCore is patched and the start-up script in ttntools shows it a Live model. TomTom's system file is unchanged.") {
+                    if (stock.switchedOff) SecondaryButton("Set up again", { state.askStockCarLink(stock.tested) }, enabled = idle)
+                    DangerTextButton("Remove", { state.askRemoveStockCarLink() }, enabled = idle)
+                }
+                StockCarLinkState.FOREIGN -> StatusRow(Status.NONE, "Another start-up tool is installed",
+                    "This TomTom has a ttntools folder MapsToTom didn't make, so the car link can't be set up. Remove that folder first if you don't need it.") {}
+            }
+        }
+        else if (go != null) rows += {
             when (go.state) {
                 GoCarLinkState.TESTED, GoCarLinkState.NONE -> StatusRow(Status.WARN, "Car link not set up",
                     "This GO's NavCore needs a patched copy and a start-up script to use Live services through a phone.") {

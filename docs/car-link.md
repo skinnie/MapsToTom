@@ -42,7 +42,8 @@ row says depends on the NavCore MapsToTom finds on the card:
 |---|---|---|
 | A community 9.5xx system (`PNDNavigator` and `Config/setconfig.txt` on the card), NavCore 9.541 | **Car link patch not installed** with **Install** | Press Install |
 | The same, NavCore 9.510 or 9.530 | **Car link patch: not tested on NavCore …** with **Install** | Install at your own risk |
-| A 9.5xx program but no `setconfig.txt` (a plain TomTom system) | **… fits, but needs a community system** | The patch fits, but nothing on this system can turn Live services on. Install a community 9.5xx system for your model first |
+| A 9.5xx program but no `setconfig.txt` (TomTom's own system), and a 9.5xx system that waits for a start-up script | **Car link not set up (stock system)** with **Set up** | Set up at your own risk: built and checked on copies, not run on a real TomTom yet ([how it works](car-link-other-devices.md#stock-95xx-systems-one-xl-without-a-community-system)) |
+| The same, on an older system that doesn't wait for a start-up script | **… fits, but needs a community system** | Nothing on this system can turn Live services on. Update the system, or install a community 9.5xx system for your model |
 | Another 8.x or 9.x NavCore | **Car link patch not ported to NavCore … yet**, with a link to the porting guide | Move to a 9.5xx NavCore, or port the patch yourself |
 | 7.x or older | **Car link isn't available on NavCore …** | These have no Live code. Update NavCore first |
 | Already patched | **Car link patch installed** with **Remove** | Nothing |

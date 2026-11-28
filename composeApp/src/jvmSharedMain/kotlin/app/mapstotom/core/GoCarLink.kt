@@ -15,7 +15,7 @@ private const val GO_PROGRAM = "$GO_TOOLS/ttn"
 private const val GO_PROGRAM_MD5 = "$GO_TOOLS/ttn.md5"
 private const val GO_ORIGINAL = "$GO_TOOLS/ttn.orig"
 /** Files the hook makes or reads, removed with the patch. */
-private val GO_HOOK_FILES = listOf("off", "keepmodem", "ttnlog", "boots", "log.txt", "ttn.log", "ttn.log.new", "log.txt.new",
+internal val GO_HOOK_FILES = listOf("off", "keepmodem", "ttnlog", "boots", "log.txt", "ttn.log", "ttn.log.new", "log.txt.new",
     "start_ttn_after_ttntools")
 
 /** Program builds the GO patch was checked on: stock 9.541, and our GO 950 (which runs it). */
@@ -63,7 +63,7 @@ fun goHookScript(template: String, originalMd5: String): String {
     return out.joinToString("\n")
 }
 
-private fun writeChecked(fs: DeviceFs, path: String, data: ByteArray) {
+internal fun writeChecked(fs: DeviceFs, path: String, data: ByteArray) {
     fs.write(path, data)
     check(fs.read(path)?.contentEquals(data) == true) { "The TomTom didn't store $path correctly" }
 }

@@ -189,9 +189,11 @@ class Addons(
     val navCoreLiveCode: Boolean?,
     /** The car link for a program inside ttsystem (GO 550/750/950); null when it doesn't apply. */
     val goCarLink: GoCarLink? = null,
+    /** The car link on a stock 9.5xx system with PNDNavigator on the card (ONE, XL); null when it doesn't apply. */
+    val stockCarLink: StockCarLink? = null,
 ) {
     val any get() = setConfig != null || navCore != NavCoreState.MISSING || fuelOn.isNotEmpty() || fuelOff.isNotEmpty() || gpsLog != null ||
-        goCarLink != null
+        goCarLink != null || stockCarLink != null
 }
 
 fun readAddons(fs: DeviceFs, mapDir: String?, chip: Chip, navCorePatch: NavCorePatch? = null, goPatch: NavCorePatch? = null): Addons {
@@ -215,5 +217,6 @@ fun readAddons(fs: DeviceFs, mapDir: String?, chip: Chip, navCorePatch: NavCoreP
     return Addons(sc, fs.exists(CAR_LINK_MARKER), last, sc != null && waitsForRestart(fs, sc, last), on, off,
         if (logOffered) logOn else null, if (sc != null && fs.exists("swap")) fs.size("swap") else null,
         navCoreState(fs, navCorePatch), fs.exists(NAVCORE_BACKUP), navCoreHasLiveCode(fs),
-        if (goPatch != null && !fs.exists(NAVCORE_PATH)) goCarLinkState(fs, goPatch) else null)
+        if (goPatch != null && !fs.exists(NAVCORE_PATH)) goCarLinkState(fs, goPatch) else null,
+        if (navCorePatch != null && sc == null && fs.exists(NAVCORE_PATH)) stockCarLinkState(fs, navCorePatch) else null)
 }

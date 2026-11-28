@@ -619,6 +619,34 @@ class AppState(val platform: Platform, private val scope: CoroutineScope, privat
         say("Car link removed. The GO uses its own program again from its next start.")
     }
 
+    private val stockCarLinkFiles = listOf(NAVCORE_PATH, "ttntools/ttntool.sh") + CAR_LINK_DISCOVERY.keys
+
+    fun askStockCarLink(tested: Boolean) { riskyChange = RiskyChange("Set up the car link on this stock system?",
+        "NOT RUN on a real TomTom yet: this route is built from how community systems work and checked on copies only.\n\n" +
+            (if (tested) "" else "This NavCore also isn't the exact build the patch was made on, but its code matches at every patch site.\n\n") +
+            "MapsToTom patches your navigation program (PNDNavigator; the original stays on the card) and puts a start-up script " +
+            "in a ttntools folder. At every start your TomTom's own start-up runs it: it shows NavCore the values a Live model " +
+            "with Bluetooth hands-free reports (what model:x40 and bton do on a community system), so the Live services menu and " +
+            "the phone's data link show. Nothing is flashed and the system file isn't changed. If the TomTom fails to start 3 " +
+            "times in a row, the script switches itself off. Remove here, or deleting ttntools, undoes it.",
+        stockCarLinkFiles, Job.DEVICE) { installStockCarLink() } }
+
+    fun askRemoveStockCarLink() { riskyChange = RiskyChange("Remove the car link?",
+        "This deletes the ttntools folder MapsToTom made, puts your original navigation program back and puts the discovery files back.",
+        stockCarLinkFiles, Job.DEVICE) { removeStockCarLink() } }
+
+    @OptIn(ExperimentalResourceApi::class)
+    private fun installStockCarLink() = work("Setting up the car link…", Job.DEVICE) {
+        val hook = Res.readBytes("files/navcore/stock/ttntool.sh").decodeToString()
+        app.mapstotom.core.installStockCarLink(requireDevice().fs, navCorePatch(), hook); gen++; needsRestart()
+        say("Car link set up. Eject the TomTom and do a full restart, then pair it from the Car link tab.")
+    }
+
+    private fun removeStockCarLink() = work("Removing the car link…", Job.DEVICE) {
+        app.mapstotom.core.removeStockCarLink(requireDevice().fs, navCorePatch()); gen++; needsRestart()
+        say("Car link removed. The TomTom uses its own program again from its next start.")
+    }
+
     fun askCarLinkPatch(tested: Boolean = true) { riskyChange = RiskyChange("Patch NavCore for the car link?",
         (if (tested) "" else "NOT TESTED on this NavCore: its code matches at every patch site, but it isn't the version we " +
             "tried on a real TomTom. If you can, update to NavCore 9.541 with TomTom HOME first.\n\n") +
