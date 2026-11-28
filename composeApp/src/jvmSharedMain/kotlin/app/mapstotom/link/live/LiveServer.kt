@@ -92,8 +92,9 @@ class LiveServer(
 
     fun respond(method: String, path: String, body: ByteArray = ByteArray(0)): Reply {
         val query = path.substringAfter('?', "")
-        // The TomTom keeps the service list it fetched and only asks again when the address in servicediscovery.txt
-        // changes (it drops any "?query"), so /proxy/<anything>/directory.php is the same list: bump the path to refetch.
+        // The TomTom keeps the service list it fetched and asks again only when servicediscovery.txt appeared or
+        // disappeared since its last start (a changed address doesn't count; it also drops any "?query").
+        // /proxy/<anything>/directory.php is answered with the same list.
         val p = path.substringBefore('?').let { if (it.startsWith("/proxy/") && it.endsWith("/directory.php")) "/proxy/directory.php" else it }
         log("live: $method $p")
         if (method == "POST") {

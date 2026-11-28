@@ -156,6 +156,34 @@ class ScreenshotTest {
         }
     }
 
+    /** The Car link tab with a TomTom online, for the README. Sample log lines and a fake key, nothing from a real device. */
+    @Test fun renderCarLinkOnline() {
+        val dir = out ?: return
+        dir.mkdirs()
+        val car = object : Platform by FakePlatform {
+            override val carLink = object : app.mapstotom.link.CarLinkControl {
+                override fun start() {}; override fun stop() {}; override fun makeVisible() {}
+            }
+            override fun loadSetting(key: String) = if (key == app.mapstotom.link.CarLinkSettings.TRAFFIC_KEY) "sample-key-not-real" else null
+        }
+        val link = app.mapstotom.link.CarLinkState
+        link.set(app.mapstotom.link.CarLinkState.Phase.ONLINE)
+        listOf("Waiting for the TomTom", "TomTom connected: TomTom GO 950", "dial: starting PPP", "ppp: up, TomTom = 192.168.77.2",
+            "live: GET /proxy/directory.php", "live: GET /weather", "live: GET /fuelprices",
+            "fuel: Diesel prices ready (11,486 stations)", "hercules: 37 incidents").forEach(link::log)
+        repeat(14) { link.countRequest() }
+        val state = AppState(car, CoroutineScope(Dispatchers.Unconfined))
+        link.report(app.mapstotom.link.CarDeviceReport("GO 950", 130, null))
+        for ((name, wh) in mapOf("carlink-online" to (1100 to 1250), "phone-carlink-online" to (412 to 1700))) {
+            val scene = ImageComposeScene(wh.first, wh.second, Density(1f)) { App(state, dark = false, startTab = Tab.CAR) }
+            var t = 0L
+            repeat(12) { scene.render(t); t += 100_000_000; Thread.sleep(60) }
+            File(dir, "$name.png").writeBytes(scene.render(t).encodeToData(EncodedImageFormat.PNG)!!.bytes)
+            scene.close()
+        }
+        link.set(app.mapstotom.link.CarLinkState.Phase.OFF); link.reset()
+    }
+
     @Test fun renderAllScreens() {
         val dir = out ?: return
         dir.mkdirs()

@@ -59,7 +59,8 @@ fun ColumnScope.CarScreen(state: AppState) {
     Spacer(Modifier.height(Space.sm))
     Prose("1. The TomTom's card needs the patched NavCore for the link and its discovery files pointing at 192.168.77.1:8080 (set up once by cable).\n" +
         "2. Press Start, then Make phone visible.\n" +
-        "3. On the TomTom: Phone menu, find phones, pick this phone and use PIN 0000 here when asked.\n" +
+        "3. On the TomTom: Phone menu, find phones and pick this phone (some TomToms, like the GO 950, start pairing by themselves). " +
+        "This app answers the PIN, 0000, itself.\n" +
         "4. Keep Bluetooth on. Leave the link running; Android shows a notification while it is on.")
 
     Spacer(Modifier.height(Space.xxl))

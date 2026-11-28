@@ -1,20 +1,46 @@
 # MapsToTom
-Maps to Tom was created in order to give old Tomtom Nav2 GPS the possibility to receive places and routes from Google Maps or ViaMichelin.
-Later on the following features were added:
-- Update gpsfix
-- Add POIs from Openstreemap, Overture, Foursquare, a Garmin GPI file, a .ov2 file or a google maps list
-- Offer known patches for gps rollover
-- Offer improved accuracy and faster gps fix times with patched navcore
-    
-For TomTom ONE, XL, GO and Rider models that show up as a USB drive with a `ttgo.bif` file
-(NavCore 8 and 9). Built and tested with a TomTom ONE v4 running NavCore 9.541.
 
-One app for **Windows, macOS, Linux and Android**, with the same screens everywhere. 
+MapsToTom started as a way to send places and routes from Google Maps or ViaMichelin to old TomTom
+navigators. It now also:
+
+- updates QuickGPSFix and fixes the 2019 GPS date bug, for faster fixes with more satellites
+- adds POIs from OpenStreetMap, Overture, Foursquare, Garmin .gpi files, .ov2 files and your Google Maps lists
+- installs fuel prices from official open data
+- gives the TomTom Live traffic, weather and fuel prices through an Android phone over Bluetooth (the car link)
+
+For TomTom ONE, XL, GO and Rider models that show up as a USB drive with a `ttgo.bif` file
+(NavCore 8 and 9). Built and tested with a TomTom ONE v4 and a GO 950 LIVE, both running NavCore 9.541.
+
+One app for **Windows, macOS, Linux and Android**, with the same screens everywhere.
 <p>
   <img src="docs/send.png" alt="Itinerary screen: a Google Maps route as a list of stops ready to save to the TomTom" width="49%">
   <img src="docs/gps.png" alt="GPS health screen: QuickGPSFix and the 2019 date fix both in place" width="49%">
 </p>
-<p><img src="docs/phone-gps-dark.png" alt="GPS health screen on a phone in dark mode" width="240"></p>
+<p>
+  <img src="docs/carlink.png" alt="Car link screen: a GO 950 online, with the log of its Live requests" width="62%">
+  <img src="docs/phone-carlink.png" alt="Car link screen on a phone" width="24%">
+  <img src="docs/phone-gps-dark.png" alt="GPS health screen on a phone in dark mode" width="11%">
+</p>
+
+## What needs a patched NavCore?
+
+Only the car link. Everything else works with the TomTom's own software.
+
+| Feature | Patched NavCore? | Tested on |
+|---|---|---|
+| Send places and routes (Google Maps, ViaMichelin, GPX) | No | ONE v4 |
+| QuickGPSFix (faster fix, more satellites) | No | ONE v4 (GL1), GO 950 (GL2) |
+| 2019 GPS date fix (TTconv, glgps, clock fix) | No: these change the GPS programs, not NavCore | ONE v4 (TTconv) |
+| POIs and fuel prices installed by cable | No | ONE v4; fuel prices also GO 950 |
+| Live traffic, weather and fuel prices in the car (car link) | **Yes** | ONE v4, GO 950 LIVE |
+
+The car link patch was made and tested on NavCore **9.541 (build 3145439.2)**. On the ONE v4 and similar
+units with the community system, MapsToTom's Settings tab applies it (also to other 9.5xx builds whose
+code matches at every place it writes). For the GO 550/750/950
+there is a separate patch and start-up script. Other TomToms and NavCore versions need a port, and
+**we don't build patches for other devices**: see
+[docs/car-link-other-devices.md](docs/car-link-other-devices.md) for what needs patching and what
+doesn't, and how to do the GO 950.
 
 ## Get it
 
@@ -264,21 +290,36 @@ PPP link itself, and answers the Live services on 192.168.77.1:8080 from public 
   minutes for big countries; if the TomTom gives up, ask again a little later.
 - Anything else the TomTom opens goes to the internet through the phone.
 
-The TomTom's card needs, once: a NavCore patched for the link and discovery files pointing at
-`192.168.77.1:8080`. The **Settings** tab does both: it warns you, offers a backup, keeps the original on the card and can
-undo it. It was tested on NavCore 9.541 (build 3145439.2). Another NavCore is accepted, untested and
-at your own risk, if its code matches at every place the patch writes to. If it doesn't match, the
-patch would overwrite the wrong code, so MapsToTom won't apply it. First check TomTom HOME for an
-update. If it has none, look for a later NavCore on GPS and navigation device forums (unofficial, at your own risk) and come back to check it. The patch works with **9.5xx NavCores**
-(checked: 9.510, 9.530, 9.541). Other 8.x and 9.x versions with the Live code need a port, which you can build with the
-[porting guide](docs/navcore-survey.md#porting-the-patch). 7.x and older don't have the Live code. Map licences aren't touched. Then: Car link tab, Start, Make phone visible, and pair from the TomTom's phone
-menu with PIN 0000. Android shows a notification while the link runs. Phones that already offer
-their own Bluetooth dial-up (some Samsungs) may be picked instead of MapsToTom.
+**Set it up (ONE v4 and other units with the community system, NavCore 9.5xx):**
+
+1. Connect the TomTom by USB once. In the **Settings** tab, apply the car link patch. It warns you,
+   offers a backup, keeps the original on the card and can undo it. It also writes the discovery
+   files that point the TomTom at `192.168.77.1:8080`. MapsToTom applies the patch only if the
+   TomTom's code matches at every place it writes, so a different build is never damaged.
+2. On the phone: **Car link** tab, paste your TomTom traffic key, press **Start**, then **Make phone visible**.
+3. On the TomTom: phone menu, find phones, pick this phone. The app answers the PIN (0000) itself.
+4. When the TomTom asks, set up data. Leave the link running; Android shows a notification while it is on.
+
+**GO 550/750/950 (model 37):** these have a built-in modem and run NavCore from read-only flash,
+so the ONE v4 patch isn't enough. Their own patch, a start-up script and step-by-step instructions
+are in [docs/car-link-other-devices.md](docs/car-link-other-devices.md).
+
+**Other TomToms and NavCore versions:** the patch checks 9.510, 9.530 and 9.541. Other 8.x and 9.x
+versions with the Live code need a port, which you can build with the
+[porting guide](docs/navcore-survey.md#porting-the-patch). 7.x and older don't have the Live code.
+First check TomTom HOME for an update. **We don't build patches for other devices.**
+
+Good to know:
+- Map licences and activation are never touched.
+- Phones that already offer their own Bluetooth dial-up (some Samsungs) may be picked instead of MapsToTom.
+- If the TomTom says "Traffic not available for your region", MapsToTom doesn't know your map's
+  traffic key yet: see [the guide](docs/car-link-other-devices.md#needs-adding-in-mapstotom-your-maps-traffic-key).
+- If you removed the pairing on one side only and the TomTom then rejects pairing, remove it on
+  both sides and restart the TomTom.
+
 Status: the link and the services pass the tests (22 recorded TomTom requests answered byte for
 byte, plus a whole dial-up session) and work in real use with an Android tablet on a ONE v4 and a
-GO 950 LIVE (NavCore 9.541): traffic, weather and fuel prices. Other TomToms, what needs patching and
-what doesn't, and the GO 950 patch: [docs/car-link-other-devices.md](docs/car-link-other-devices.md).
-We don't build patches for other devices.
+GO 950 LIVE (NavCore 9.541): traffic, weather and fuel prices, both TomToms paired to the same tablet.
 
 MapsToTom needs Android 8 or newer. For an old rooted Android 4.0–4.1 phone kept in the car, the
 separate **TT Link** app does the same job with the same services (written in Go, tested against the
