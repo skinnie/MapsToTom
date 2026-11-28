@@ -47,12 +47,13 @@ row says depends on the NavCore MapsToTom finds on the card:
 | 7.x or older | **Car link isn't available on NavCore …** | These have no Live code. Update NavCore first |
 | Already patched | **Car link patch installed** with **Remove** | Nothing |
 
-A GO 550/750/950 runs NavCore from its internal flash, not from a file MapsToTom can patch, so the app
-has no button for it yet and may show "not ported". Use the GO steps below instead.
+A GO 550/750/950 keeps NavCore inside its system file, so it gets its own row in the same place:
+**Car link not set up** with **Set up** (see the GO section below).
 
-**GO 550/750/950 (model 37):** these have a built-in modem and run NavCore from read-only flash,
-so the ONE v4 patch isn't enough. Their own patch, a start-up script and step-by-step instructions
-are in [docs/car-link-other-devices.md](car-link-other-devices.md).
+**GO 550/750/950 (model 37), NavCore 9.541:** connect the GO by USB, then **Settings → Add-ons → Car link not
+set up → Set up**. These GOs have a built-in modem and keep NavCore inside the read-only system file, so MapsToTom
+patches a copy and installs a start-up script instead; nothing is flashed. How it works and how to do it by hand:
+[Car link on other TomToms](car-link-other-devices.md#go-550750950-model-37-navcore-9541-step-by-step).
 
 **Other TomToms and NavCore versions:** the patch checks 9.510, 9.530 and 9.541. Other 8.x and 9.x
 versions with the Live code need a port, which you can build with the

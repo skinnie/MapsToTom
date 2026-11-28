@@ -57,7 +57,7 @@ fun ColumnScope.CarScreen(state: AppState) {
     Spacer(Modifier.height(Space.xxl))
     Text("First time", style = MaterialTheme.typography.headlineSmall, color = t.text)
     Spacer(Modifier.height(Space.sm))
-    Prose("1. The TomTom's card needs the patched NavCore for the link and its discovery files pointing at 192.168.77.1:8080 (set up once by cable).\n" +
+    Prose("1. Once, by USB: on the Settings tab, under Add-ons, install the car link patch (Install, or Set up on a GO 950). It also writes the discovery files.\n" +
         "2. Press Start, then Make phone visible.\n" +
         "3. On the TomTom: Phone menu, find phones and pick this phone (some TomToms, like the GO 950, start pairing by themselves). " +
         "This app answers the PIN, 0000, itself.\n" +

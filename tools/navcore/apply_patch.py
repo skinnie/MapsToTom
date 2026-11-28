@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply a MapsToTom NavCore patch file (docs/patches/*.json, files/navcore/*.json) to your own program file.
+"""Apply a MapsToTom NavCore patch file (composeApp/src/commonMain/composeResources/files/navcore/*.json) to your own program file.
 
 Usage: python3 -I apply_patch.py patch.json original out
 Every range's old bytes must match, or nothing is written: a different build would get the wrong code overwritten.

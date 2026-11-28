@@ -21,7 +21,7 @@ val CAR_LINK_DISCOVERY = mapOf(
     "servicediscovery.txt" to "192.168.77.1:8080\n/proxy/directory.php\n",
     "herculesdiscovery.txt" to "192.168.77.1:8080\n/services/directory.php\n",
 )
-private const val KEPT = ".mapstotom-orig"
+internal const val KEPT = ".mapstotom-orig"
 
 /** ORIGINAL: the tested build. COMPATIBLE: another build with the same code at every patch site. */
 enum class NavCoreState { MISSING, ORIGINAL, COMPATIBLE, PATCHED, OTHER }

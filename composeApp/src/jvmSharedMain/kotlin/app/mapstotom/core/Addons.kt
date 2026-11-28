@@ -187,11 +187,14 @@ class Addons(
     val navCoreKept: Boolean,
     /** Null: the program isn't on the card to read. */
     val navCoreLiveCode: Boolean?,
+    /** The car link for a program inside ttsystem (GO 550/750/950); null when it doesn't apply. */
+    val goCarLink: GoCarLink? = null,
 ) {
-    val any get() = setConfig != null || navCore != NavCoreState.MISSING || fuelOn.isNotEmpty() || fuelOff.isNotEmpty() || gpsLog != null
+    val any get() = setConfig != null || navCore != NavCoreState.MISSING || fuelOn.isNotEmpty() || fuelOff.isNotEmpty() || gpsLog != null ||
+        goCarLink != null
 }
 
-fun readAddons(fs: DeviceFs, mapDir: String?, chip: Chip, navCorePatch: NavCorePatch? = null): Addons {
+fun readAddons(fs: DeviceFs, mapDir: String?, chip: Chip, navCorePatch: NavCorePatch? = null, goPatch: NavCorePatch? = null): Addons {
     val sc = readSetConfig(fs)
     val last = if (sc != null) readLastStart(fs) else null
     fun fuel(ov2: String, fpf: String?): FuelAddon {
@@ -211,5 +214,6 @@ fun readAddons(fs: DeviceFs, mapDir: String?, chip: Chip, navCorePatch: NavCoreP
     val logOffered = logOn || (chip == Chip.GL1 && ttconvState(fs) == TtconvState.INSTALLED_IMPROVED)
     return Addons(sc, fs.exists(CAR_LINK_MARKER), last, sc != null && waitsForRestart(fs, sc, last), on, off,
         if (logOffered) logOn else null, if (sc != null && fs.exists("swap")) fs.size("swap") else null,
-        navCoreState(fs, navCorePatch), fs.exists(NAVCORE_BACKUP), navCoreHasLiveCode(fs))
+        navCoreState(fs, navCorePatch), fs.exists(NAVCORE_BACKUP), navCoreHasLiveCode(fs),
+        if (goPatch != null && !fs.exists(NAVCORE_PATH)) goCarLinkState(fs, goPatch) else null)
 }

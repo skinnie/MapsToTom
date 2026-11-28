@@ -583,6 +583,42 @@ class AppState(val platform: Platform, private val scope: CoroutineScope, privat
     suspend fun navCorePatch(): NavCorePatch = loadedNavCorePatch
         ?: NavCorePatch.parse(Res.readBytes("files/navcore/9541-carlink.json").decodeToString()).also { loadedNavCorePatch = it }
 
+    private var loadedGoPatch: NavCorePatch? = null
+
+    @OptIn(ExperimentalResourceApi::class)
+    suspend fun goPatch(): NavCorePatch = loadedGoPatch
+        ?: NavCorePatch.parse(Res.readBytes("files/navcore/9541-go950-carlink.json").decodeToString()).also { loadedGoPatch = it }
+
+    private val goCarLinkFiles = listOf("ttntools/ttntool.sh", "ttntools/ttn.md5") + CAR_LINK_DISCOVERY.keys
+
+    fun askGoCarLink(tested: Boolean) { riskyChange = RiskyChange("Set up the car link on this GO?",
+        (if (tested) "" else "NOT RUN on a real TomTom yet: this program matches the patch at every place it writes, but it " +
+            "isn't the exact build we tested on a GO 950. Use at your own risk.\n\n") +
+            "MapsToTom copies this GO's navigation program out of its system file, patches the copy and puts it in a " +
+            "ttntools folder with a start-up script. At every start the GO's own start-up runs that script, which uses the " +
+            "patched copy and hides the built-in modem, so the GO uses this phone for Live services instead. Nothing is " +
+            "flashed and the system file isn't changed. It needs about 25 MB on the GO. Deleting the ttntools folder, or " +
+            "Remove here, undoes it.",
+        goCarLinkFiles, Job.DEVICE) { installGoCarLink() } }
+
+    fun askRemoveGoCarLink() { riskyChange = RiskyChange("Remove the car link from this GO?",
+        "This deletes the ttntools folder MapsToTom made and puts the discovery files back. The GO uses its own program " +
+            "and built-in modem again from its next start.",
+        goCarLinkFiles, Job.DEVICE) { removeGoCarLink() } }
+
+    @OptIn(ExperimentalResourceApi::class)
+    private fun installGoCarLink() = work("Setting up the car link…", Job.DEVICE) {
+        val patch = goPatch()
+        val hook = Res.readBytes("files/navcore/go950/ttntool.sh").decodeToString()
+        app.mapstotom.core.installGoCarLink(requireDevice().fs, patch, hook); gen++; needsRestart()
+        say("Car link set up. Eject the GO and restart it, then pair it from the Car link tab.")
+    }
+
+    private fun removeGoCarLink() = work("Removing the car link…", Job.DEVICE) {
+        app.mapstotom.core.removeGoCarLink(requireDevice().fs, goPatch()); gen++; needsRestart()
+        say("Car link removed. The GO uses its own program again from its next start.")
+    }
+
     fun askCarLinkPatch(tested: Boolean = true) { riskyChange = RiskyChange("Patch NavCore for the car link?",
         (if (tested) "" else "NOT TESTED on this NavCore: its code matches at every patch site, but it isn't the version we " +
             "tried on a real TomTom. If you can, update to NavCore 9.541 with TomTom HOME first.\n\n") +

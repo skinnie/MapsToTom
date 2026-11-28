@@ -48,7 +48,8 @@ code at all.
   `files/navcore/9541-carlink.json` to NavCore 9.541 and undoes it.
 - **Units with a built-in modem** (GO x40/x50 LIVE and similar): the same changes plus more, because NavCore picks a
   different path when it finds a modem, and some features are tied to the model number. For the GO 550/750/950
-  (model 37) on 9.541 this is [`patches/9541-go950-carlink.json`](patches/9541-go950-carlink.json); see the next section.
+  (model 37) on 9.541 this is [`9541-go950-carlink.json`](../composeApp/src/commonMain/composeResources/files/navcore/9541-go950-carlink.json), which MapsToTom applies
+  itself; see the next section.
   Other models with a modem need their model number handled the same way (a port).
 
 ## Needs adding in MapsToTom: your map's traffic key
@@ -79,25 +80,38 @@ phone. Changing the address in `servicediscovery.txt` doesn't help either. It fe
 
 The program runs from the read-only system file (`ttsystem`), so it can't be patched on the disk. Instead, a start-up
 script swaps in a patched copy in memory every time the unit starts. Nothing is flashed and `ttsystem` is not
-changed. The stock system already runs `ttntools/ttntool.sh` from the internal disk before the navigation program.
+changed. TomTom's own start-up already runs `ttntools/ttntool.sh` from the internal disk before the navigation program.
 
-1. **Get your unit's program.** `ttsystem` holds a boot loader, the kernel and a gzip-compressed cpio archive; the
-   program is `bin/ttn` in that archive (for example, `binwalk -e ttsystem`). Check it is NavCore 9.541: 8,177,884
-   bytes. Name your copy `ttn.orig`.
-2. **Patch it** on a computer (Python 3):
+**With MapsToTom (recommended):**
+
+1. Connect the GO by USB. In **Settings → Add-ons** the row says **Car link not set up**: press **Set up**.
+   MapsToTom reads the program out of the GO's own `ttsystem`, checks the patch fits every place it writes, patches
+   a copy and writes the `ttntools` folder and the discovery files. It needs about 25 MB on the GO.
+2. Eject the GO and restart it with the car link running on the phone.
+3. Pair from the GO's phone menu (the app answers the PIN), and set up data when the GO asks.
+
+The same row then says **Car link set up**, with **Remove**. If it says "not run on this program yet", your
+program matches the patch but isn't the build we ran (for example stock 9.541, `45bcc403…`, which gives `bb25aac5…`):
+it should work, at your own risk. If the row doesn't show at all, your GO's program doesn't match, so it can't be
+patched without a port.
+
+**By hand** (the same result, for checking or for a computer without MapsToTom):
+
+1. Get the program: `bin/ttn` in the gzip-compressed cpio archive inside `ttsystem` (for example `binwalk -e
+   ttsystem`). NavCore 9.541 is 8,177,884 bytes. Name your copy `ttn.orig`.
+2. Patch it (Python 3):
    ```
-   python3 -I tools/navcore/apply_patch.py docs/patches/9541-go950-carlink.json ttn.orig ttn
+   python3 -I tools/navcore/apply_patch.py composeApp/src/commonMain/composeResources/files/navcore/9541-go950-carlink.json ttn.orig ttn
    md5sum ttn | cut -c1-32 > ttn.md5
    ```
-   The tool checks every place first and writes nothing if your build differs. Checked: stock 9.541 (md5 `45bcc403…`)
-   gives `bb25aac5…` (not yet run on a unit); our GO 950, whose program differs from stock only in data the patch
-   doesn't touch, gives `2eb7ffbc…` (runs, Live works).
-3. **Copy to the TomTom's internal disk** a folder `ttntools` with `ttntool.sh` (from `tools/navcore/go950/`), `ttn`,
-   `ttn.md5` and `ttn.orig`, and the two discovery files in the root.
-4. **Phone database.** Our unit's own `connect2internet.db` failed the data setup ("impossible to configure"); the one
-   from the ONE v4, with MapsToTom's phone listed first, worked. That database isn't published yet; MapsToTom's
-   patcher will install it in a later version.
-5. **Start the unit** with the car link running, pair from the GO's phone menu, and set up data when it asks.
+   The tool checks every place first and writes nothing if your build differs.
+3. Copy to the GO's internal disk a folder `ttntools` with [`ttntool.sh`](../composeApp/src/commonMain/composeResources/files/navcore/go950/ttntool.sh), `ttn`, `ttn.md5` and
+   `ttn.orig`, and the two discovery files in the root. (MapsToTom also writes your original's checksum into the
+   script's `STOCK=` line, so it doesn't compute it at every start; by hand, the script works it out from `ttn.orig`.)
+
+**Phone database:** nothing to change. The GO 950's own `connect2internet.db` is byte for byte the same as the ONE
+v4's original, which worked with the car link. (While testing we replaced it together with adding the discovery
+files, and the missing discovery files were what made the first data setup fail.)
 
 What the script does: before the navigation program starts, it checks `ttn` against `ttn.md5` and swaps it in. It
 hides the built-in modem from the patched program, so NavCore takes the phone path, as on the ONE v4, which has no
@@ -111,9 +125,8 @@ Switches, as empty files in `ttntools/`:
 | `keepmodem` | Don't hide the built-in modem. |
 | `ttnlog` | Write the navigation program's own messages to `ttn.log` (diagnostics only). |
 
-To undo for good, delete the `ttntools` folder. A damaged `ttn`, 3 quick restarts or a crash loop also fall back to
-TomTom's own program. The script in this repository works out the original's checksum from your `ttn.orig`. On our unit
-it ran with that checksum written in; this exact copy hasn't run on a unit yet.
+To undo for good, press **Remove** in MapsToTom or delete the `ttntools` folder. A damaged `ttn`, 3 quick restarts or
+a crash loop also fall back to TomTom's own program.
 
 What the GO patch changes, on top of the ONE v4 patch (addresses = file offset + 0x8000):
 

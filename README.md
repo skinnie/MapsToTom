@@ -36,11 +36,11 @@ Only the car link. Everything else works with the TomTom's own software.
 The car link patch was made and tested on NavCore **9.541 (build 3145439.2)**. On the ONE v4 and similar
 units with the community system, MapsToTom applies it: connect the TomTom by USB, then **Settings → Add-ons →
 Car link patch → Install** ([what that row shows on each NavCore](docs/car-link.md#where-the-patch-button-is-and-when-it-shows)).
-It also accepts other 9.5xx builds whose code matches at every place it writes. For the GO 550/750/950
-there is a separate patch and start-up script. Other TomToms and NavCore versions need a port, and
+It also accepts other 9.5xx builds whose code matches at every place it writes. The GO 550/750/950 on 9.541 gets
+its own **Set up** button in the same place. Other TomToms and NavCore versions need a port, and
 **we don't build patches for other devices**: see
 [Car link on other TomToms](docs/car-link-other-devices.md) for what needs patching and what
-doesn't, and how to do the GO 950.
+doesn't, and how the GO 950 version works.
 
 ## Get it
 

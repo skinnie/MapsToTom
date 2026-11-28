@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.outlined.Info
+import app.mapstotom.core.GoCarLinkState
 import app.mapstotom.core.NavCoreState
 import app.mapstotom.core.NAVCORE_PORTING_GUIDE
 import app.mapstotom.core.carLinkAdvice
@@ -51,7 +52,7 @@ fun ColumnScope.SettingsScreen(state: AppState) {
         Row { TextButton(onClick = { state.refresh() }, enabled = idle, contentPadding = PaddingValues(horizontal = 0.dp, vertical = Space.sm)) { Text("Read again") } }
     }
 
-    val addonsLoad by produceLoad(d, state.gen) { readAddons(d.fs, d.mapFolder, d.chip.chip, state.navCorePatch()) }
+    val addonsLoad by produceLoad(d, state.gen) { readAddons(d.fs, d.mapFolder, d.chip.chip, state.navCorePatch(), state.goPatch()) }
     when (val l = addonsLoad) {
         Load.Loading -> {}
         is Load.Failed -> { Spacer(Modifier.height(Space.xxl)); LoadFailed(state, "the add-ons", l) }
@@ -224,8 +225,31 @@ private fun AddonsSection(state: AppState, a: Addons, idle: Boolean) {
     Spacer(Modifier.height(Space.md))
     Panel(Modifier.widthIn(max = Space.measure), padding = PaddingValues(horizontal = Space.lg, vertical = Space.xs)) {
         val rows = mutableListOf<@Composable () -> Unit>()
-        val advice = carLinkAdvice(state.device?.navcore, a.navCore, sc != null, a.navCoreLiveCode)
-        if (advice != null) rows += {
+        val go = a.goCarLink
+        val advice = if (go != null) null else carLinkAdvice(state.device?.navcore, a.navCore, sc != null, a.navCoreLiveCode)
+        if (go != null) rows += {
+            when (go.state) {
+                GoCarLinkState.TESTED, GoCarLinkState.NONE -> StatusRow(Status.WARN, "Car link not set up",
+                    "This GO's NavCore needs a patched copy and a start-up script to use Live services through a phone.") {
+                    PrimaryButton("Set up", { state.askGoCarLink(tested = true) }, enabled = idle)
+                }
+                GoCarLinkState.FITS -> StatusRow(Status.WARN, "Car link: not run on this program yet",
+                    "Its code matches the GO patch at every place it writes" + (if (go.stock) " (stock NavCore 9.541)" else "") +
+                        ", but this exact build hasn't run patched on a real GO. Use at your own risk.") {
+                    SecondaryButton("Set up", { state.askGoCarLink(tested = false) }, enabled = idle)
+                }
+                GoCarLinkState.INSTALLED -> StatusRow(if (go.switchedOff) Status.WARN else Status.OK,
+                    if (go.switchedOff) "Car link set up, but switched off" else "Car link set up",
+                    if (go.switchedOff) "ttntools/off exists (made by hand, or after 3 failed starts), so the GO uses its own program. Delete it, or Set up again."
+                    else "The patched program runs from the ttntools folder. TomTom's system file is unchanged.") {
+                    if (go.switchedOff) SecondaryButton("Set up again", { state.askGoCarLink(tested = true) }, enabled = idle)
+                    DangerTextButton("Remove", { state.askRemoveGoCarLink() }, enabled = idle)
+                }
+                GoCarLinkState.FOREIGN -> StatusRow(Status.NONE, "Another start-up tool is installed",
+                    "This GO has a ttntools folder MapsToTom didn't make, so the car link can't be set up. Remove that folder first if you don't need it.") {}
+            }
+        }
+        else if (advice != null) rows += {
             StatusRow(Status.NONE, advice.title, advice.detail) {
                 if (advice.canPort) TextButton({ state.platform.openUrl(NAVCORE_PORTING_GUIDE) }) { Text("Porting guide") }
             }
