@@ -12,3 +12,6 @@ composeApp/build/
 
 # TTconv ships this library (GPL-3.0); a global *.so ignore must not drop it
 !composeApp/src/commonMain/composeResources/files/ttconv/fixdate/glttconv.so
+
+# private photos (blurred copies live in docs/photos)
+/pics/
