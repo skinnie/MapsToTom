@@ -24,13 +24,31 @@ PPP link itself, and answers the Live services on 192.168.77.1:8080 from public 
 
 **Set it up (ONE v4 and other units with the community system, NavCore 9.5xx):**
 
-1. Connect the TomTom by USB once. In the **Settings** tab, apply the car link patch. It warns you,
-   offers a backup, keeps the original on the card and can undo it. It also writes the discovery
-   files that point the TomTom at `192.168.77.1:8080`. MapsToTom applies the patch only if the
-   TomTom's code matches at every place it writes, so a different build is never damaged.
+1. Connect the TomTom by USB (or its card in a card reader). Open the **Settings** tab and look under
+   **Add-ons** for the row **Car link patch not installed**, and press **Install** (see the table below).
+   It warns you, offers a backup, keeps the original on the card and can undo it (**Remove** on the
+   same row). It also writes the discovery files that point the TomTom at `192.168.77.1:8080`, and
+   turns Live services and Bluetooth on. Then do a full restart of the TomTom.
 2. On the phone: **Car link** tab, paste your TomTom traffic key, press **Start**, then **Make phone visible**.
 3. On the TomTom: phone menu, find phones, pick this phone. The app answers the PIN (0000) itself.
 4. When the TomTom asks, set up data. Leave the link running; Android shows a notification while it is on.
+
+### Where the patch button is, and when it shows
+
+The button only shows with the TomTom connected by USB or card reader, in **Settings → Add-ons**. What that
+row says depends on the NavCore MapsToTom finds on the card:
+
+| The card has | Settings → Add-ons shows | What to do |
+|---|---|---|
+| A community 9.5xx system (`PNDNavigator` and `Config/setconfig.txt` on the card), NavCore 9.541 | **Car link patch not installed** with **Install** | Press Install |
+| The same, NavCore 9.510 or 9.530 | **Car link patch: not tested on NavCore …** with **Install** | Install at your own risk |
+| A 9.5xx program but no `setconfig.txt` (a plain TomTom system) | **… fits, but needs a community system** | The patch fits, but nothing on this system can turn Live services on. Install a community 9.5xx system for your model first |
+| Another 8.x or 9.x NavCore | **Car link patch not ported to NavCore … yet**, with a link to the porting guide | Move to a 9.5xx NavCore, or port the patch yourself |
+| 7.x or older | **Car link isn't available on NavCore …** | These have no Live code. Update NavCore first |
+| Already patched | **Car link patch installed** with **Remove** | Nothing |
+
+A GO 550/750/950 runs NavCore from its internal flash, not from a file MapsToTom can patch, so the app
+has no button for it yet and may show "not ported". Use the GO steps below instead.
 
 **GO 550/750/950 (model 37):** these have a built-in modem and run NavCore from read-only flash,
 so the ONE v4 patch isn't enough. Their own patch, a start-up script and step-by-step instructions

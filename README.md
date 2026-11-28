@@ -34,8 +34,9 @@ Only the car link. Everything else works with the TomTom's own software.
 | Live traffic, weather and fuel prices in the car (car link) | **Yes** | ONE v4, GO 950 LIVE |
 
 The car link patch was made and tested on NavCore **9.541 (build 3145439.2)**. On the ONE v4 and similar
-units with the community system, MapsToTom's Settings tab applies it (also to other 9.5xx builds whose
-code matches at every place it writes). For the GO 550/750/950
+units with the community system, MapsToTom applies it: connect the TomTom by USB, then **Settings → Add-ons →
+Car link patch → Install** ([what that row shows on each NavCore](docs/car-link.md#where-the-patch-button-is-and-when-it-shows)).
+It also accepts other 9.5xx builds whose code matches at every place it writes. For the GO 550/750/950
 there is a separate patch and start-up script. Other TomToms and NavCore versions need a port, and
 **we don't build patches for other devices**: see
 [Car link on other TomToms](docs/car-link-other-devices.md) for what needs patching and what
@@ -61,7 +62,8 @@ The desktop versions include their own Java runtime; nothing else is needed.
 2. **Itinerary** tab: paste a Google Maps link or share it to MapsToTom, then **Send** ([details](docs/send.md)).
 3. **GPS** tab: install QuickGPSFix and the date fix your GPS chip needs ([details](docs/gps.md)).
 4. **POIs** tab: add places and fuel prices for your map's countries ([details](docs/pois.md)).
-5. Optional, Android: **Car link** tab for Live traffic, weather and fuel prices in the car ([details](docs/car-link.md)).
+5. Optional: Live traffic, weather and fuel prices in the car. Patch NavCore once by USB (**Settings → Add-ons**),
+   then use the **Car link** tab on an Android phone ([details](docs/car-link.md)).
 
 Always eject the TomTom (or switch it off) before unplugging it.
 
