@@ -42,6 +42,23 @@ there is a separate patch and start-up script. Other TomToms and NavCore version
 [docs/car-link-other-devices.md](docs/car-link-other-devices.md) for what needs patching and what
 doesn't, and how to do the GO 950.
 
+## On real TomToms
+
+Photos of the two test units, with the car link running on an Android tablet (position, street names
+and serial numbers blurred).
+
+| | ONE v4 (NavCore 9.541, Iberia map) | GO 950 LIVE (NavCore 9.541, Europe map) |
+|---|---|---|
+| GPS with QuickGPSFix | <img src="docs/photos/one-v4-gps-status.jpg" width="300" alt="ONE v4 GPS status: 10 satellites"> | <img src="docs/photos/go950-gps-status.jpg" width="300" alt="GO 950 GPS status: 10 satellites"> |
+| Weather | <img src="docs/photos/one-v4-weather.jpg" width="300" alt="ONE v4 five-day weather"> | <img src="docs/photos/go950-weather.jpg" width="300" alt="GO 950 weather with details"> |
+| Fuel prices | <img src="docs/photos/one-v4-fuel.jpg" width="300" alt="ONE v4 diesel prices: cheapest nearby and in area"> | <img src="docs/photos/go950-fuel.jpg" width="300" alt="GO 950 premium diesel prices"> |
+| Traffic | <img src="docs/photos/one-v4-traffic-coimbra.jpg" width="300" alt="ONE v4 traffic incidents around Coimbra"> | <img src="docs/photos/go950-traffic.jpg" width="300" alt="GO 950 traffic incidents"> |
+| About screen | <img src="docs/photos/one-v4-about.jpg" width="300" alt="ONE v4 about: App 9.541.3145439.2, Iberia map"> | <img src="docs/photos/go950-about.jpg" width="300" alt="GO 950 LIVE about: App 9.541.3145439.1, Europe Zone 4 map"> |
+
+More: [ONE v4 Live services menu](docs/photos/one-v4-services.jpg),
+[traffic across central Portugal](docs/photos/one-v4-traffic-region.jpg),
+[map view](docs/photos/one-v4-map.jpg).
+
 ## Get it
 
 Download the latest version from the [Releases page](https://github.com/skinnie/MapsToTom/releases)

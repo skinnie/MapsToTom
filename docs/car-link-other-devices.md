@@ -7,6 +7,12 @@ The car link (Live traffic, weather and fuel prices through an Android phone) wa
 | TomTom ONE v4 | 9.541 (build 3145439.2) | on the card (community system) | works: traffic, weather, fuel |
 | TomTom GO 950 LIVE | 9.541 (build 3145439.2), model 37 | swapped in at start-up by a script on the internal disk | works: traffic, weather, fuel |
 
+<p>
+  <img src="photos/one-v4-services.jpg" width="32%" alt="ONE v4 TomTom Services menu: Traffic, Fuel Prices, Weather">
+  <img src="photos/go950-weather.jpg" width="32%" alt="GO 950 weather over the car link">
+  <img src="photos/go950-fuel.jpg" width="32%" alt="GO 950 fuel prices over the car link">
+</p>
+
 **We don't build patches for other devices or NavCore versions.** This page says what is the same everywhere, what
 needs patching and what doesn't, so you can judge whether your unit can do it and port it yourself. Everything is at
 your own risk; keep backups of anything you replace.
